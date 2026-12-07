@@ -21,6 +21,7 @@ SITE_NAME = "0.1秒の改善職人｜年収アップの抜け道"
 # 提携前は公式サイトへの通常リンク。提携後にもしもの広告リンクへ差し替える。
 AFF = {
     "internetacademy": "https://www.internetacademy.jp/",
+    "internetacademy_ai": "https://www.internetacademy.jp/course/business/chair_generative_ai_utl.html",
     "studying_itpassport": "https://studying.jp/itpassport/",
     "studying_boki": "https://studying.jp/boki/",
     "studying_shindanshi": "https://studying.jp/shindanshi/",
@@ -122,6 +123,16 @@ def main():
             '一部の記事はアフィリエイト広告を含みます（<a href="/about.html">広告ポリシー</a>）。</p>\n')
     idx += f'<ul class="list">\n{items}</ul>\n' + FOOT
     (OUT / "index.html").write_text(idx, encoding="utf-8")
+    # サイトマップ（Googleサーチコンソールに登録する）
+    urls = [(f"{SITE}/", None), (f"{SITE}/articles/", None), (f"{SITE}/about.html", None)]
+    urls += [(f"{SITE}/articles/{a['slug']}.html", a["checked"]) for a in arts]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u, d in urls:
+        sm.append(f"  <url><loc>{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>")
+    sm.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"built {len(arts)} articles")
 
 
