@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>改善タイプ診断（約2分・12問）</title>
+<meta name="description" content="12問に答えると、あなたの改善タイプと、明日から伸ばせるポイントがわかります。">
+<style>
+  :root {
+    --ink: #1b2a3a;
+    --sub: #5b6b7b;
+    --line: #dfe6ec;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0f6e8c;
+    --accent-weak: #e3f1f5;
+    --low: #c2571a;
+    --green: #06c755;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; }
+  h1 { font-size: 24px; line-height: 1.4; margin: 0 0 12px; }
+  h2 { font-size: 19px; line-height: 1.5; margin: 0 0 16px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--sub); font-size: 14px; }
+  .btn {
+    display: block; width: 100%; padding: 15px 16px; border: 0; border-radius: 10px;
+    font-size: 17px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    font-family: inherit;
+  }
+  .btn-main { background: var(--accent); color: #fff; }
+  .btn-line { background: var(--green); color: #fff; }
+  .btn-sub { background: transparent; color: var(--sub); font-weight: 400; font-size: 15px; padding: 10px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .step { font-size: 13px; color: var(--sub); margin-bottom: 16px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0 6px; }
+  .scale button {
+    aspect-ratio: 1 / 1; border: 2px solid var(--line); background: #fff; border-radius: 10px;
+    font-size: 19px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit;
+  }
+  .scale button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-weak); color: var(--accent); }
+  .ends { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--sub); }
+  .ends span:last-child { text-align: right; }
+  .choices { display: grid; gap: 10px; }
+  .choices button {
+    text-align: left; padding: 14px 16px; border: 2px solid var(--line); background: #fff; border-radius: 10px;
+    font-size: 16px; color: var(--ink); cursor: pointer; font-family: inherit;
+  }
+  .choices button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-weak); }
+  .nav { margin-top: 20px; }
+  .type-label { font-size: 14px; color: var(--sub); margin: 0; }
+  .type-name { font-size: 28px; font-weight: 800; color: var(--accent); margin: 0 0 12px; line-height: 1.3; }
+  .bars { margin: 20px 0; display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 5.5em 1fr 3em; align-items: center; gap: 8px; font-size: 14px; }
+  .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 5px; }
+  .bar-row.low .bar > div { background: var(--low); }
+  .bar-row.low .bar-name { color: var(--low); font-weight: 700; }
+  .bar-val { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .box { background: var(--accent-weak); border-radius: 10px; padding: 16px; margin: 20px 0; }
+  .box h3 { font-size: 16px; margin: 0 0 8px; }
+  .steps { display: grid; gap: 12px; margin-top: 12px; }
+  .steps .num { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+  .code {
+    display: flex; gap: 8px; align-items: center; background: #fff; border: 1px dashed var(--sub);
+    border-radius: 8px; padding: 10px 12px; font-size: 15px; word-break: break-all;
+  }
+  .code span { flex: 1; }
+  .code button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  footer { max-width: 560px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--sub); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro" class="card">
+    <h1>改善タイプ診断</h1>
+    <p>12問・約2分。答えると、あなたの「改善タイプ」と、明日から伸ばせるポイントがわかります。</p>
+    <p>正解はありません。今のあなたにいちばん近いものを選んでください。</p>
+    <p class="muted">回答はこの画面の中だけで計算し、どこにも送信しません。</p>
+    <div class="nav"><button class="btn btn-main" id="start">診断をはじめる</button></div>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="step" id="step"></div>
+    <h2 id="qtext"></h2>
+    <div id="answer"></div>
+    <div class="nav"><button class="btn btn-sub" id="back">ひとつ前に戻る</button></div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <p class="type-label">あなたは</p>
+    <p class="type-name" id="typeName"></p>
+    <p id="typeSummary"></p>
+    <div class="bars" id="bars" aria-label="5つの力の点数（各10点満点）"></div>
+    <div class="box">
+      <h3>「今日の一歩」と伸ばし方は、LINEでお届けします</h3>
+      <p class="muted" style="margin:0">あなたのタイプに合わせた具体的なやり方と、明日から7日間の改善のコツを、1日1通お送りします。</p>
+    </div>
+    <div class="steps">
+      <div>
+        <div class="num">1. まだの方は、先に友だち追加</div>
+        <a class="btn btn-line" id="addFriend" href="#" target="_blank" rel="noopener">LINEで友だち追加する</a>
+      </div>
+      <div>
+        <div class="num">2. 合言葉を送って結果を受け取る</div>
+        <a class="btn btn-line" id="sendCode" href="#" target="_blank" rel="noopener">LINEで結果を受け取る</a>
+        <p class="muted" style="margin:8px 0 6px">LINEが開いたら、入力済みの合言葉をそのまま送信してください。うまく開かないときは、下の合言葉をコピーしてトークに貼り付けてください。</p>
+        <div class="code"><span id="codeText"></span><button id="copy">コピー</button></div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn btn-sub" id="retry">もう一度診断する</button></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+
+<script>
+/* ===== 設定：LINE公式アカウントを作ったら、ここだけ書き換える ===== */
+const CONFIG = {
+  lineId: "@402piovn",       // LINE公式アカウントのベーシックID（@から始まる）
+  footer: "改善タイプ診断｜0.1秒の改善職人"
+};
+/* ================================================================== */
+
+const QUESTIONS = [
+  { axis: "muda",  text: "1日の作業のうち、なくてもいい作業がどれか言えますか", lo: "まったく言えない", hi: "すぐに3つ以上言える" },
+  { axis: "muda",  text: "同じ内容の入力や転記を、1日に何回くらいしていますか", lo: "10回以上", hi: "ほとんどない" },
+  { axis: "shikumi", text: "よく使う作業に、手順書やテンプレートがありますか", lo: "ひとつもない", hi: "ほぼすべてある" },
+  { axis: "shikumi", text: "あなたが1週間休んでも、仕事は回りますか", lo: "まったく回らない", hi: "問題なく回る" },
+  { axis: "mieru", text: "自分の仕事にかかる時間を、数字で把握していますか", lo: "把握していない", hi: "作業ごとに分単位で言える" },
+  { axis: "mieru", text: "改善の前と後を比べた記録が残っていますか", lo: "残していない", hi: "毎回残している" },
+  { axis: "tsutae", text: "最近の改善を、上司に1分で説明できますか", lo: "できない", hi: "数字つきで説明できる" },
+  { axis: "tsutae", text: "職務経歴書に、改善の実績を数字で書けますか", lo: "書けない", hi: "3つ以上書ける" },
+  { axis: "kankyo", text: "今の会社は、改善を評価してくれますか", lo: "まったく評価されない", hi: "しっかり評価される" },
+  { axis: "kankyo", text: "1年後も、今の仕事を続けたいですか", lo: "続けたくない", hi: "ぜひ続けたい" },
+  { key: "role", text: "あなたの今の立場を教えてください", options: ["一般社員", "リーダー・主任", "管理職", "経営者・役員"] },
+  { key: "wish", text: "これからの希望にいちばん近いものはどれですか", options: ["今の会社で伸びたい", "転職も考えている", "組織やチームを変えたい"] }
+];
+
+// 同点のときは上から順に優先（ムダの把握 → 仕組み化 → 見える化・伝える力 → 環境）
+const AXES = [
+  { id: "muda",    name: "ムダの把握", type: "hikeshi" },
+  { id: "shikumi", name: "仕組み化",   type: "shokunin" },
+  { id: "mieru",   name: "見える化",   type: "kakure" },
+  { id: "tsutae",  name: "伝える力",   type: "kakure" },
+  { id: "kankyo",  name: "環境",       type: "kankyo" }
+];
+
+const TYPES = {
+  hikeshi:  { name: "火消し屋タイプ", short: "火消し屋",
+    summary: "目の前の仕事を素早く片づける力があります。そのぶん対応に追われて、どこにムダがあるかを見る時間が取れていない状態です。" },
+  shokunin: { name: "職人タイプ", short: "職人",
+    summary: "自分のやり方で質の高い仕事ができる人です。ただ、その手順があなたの頭の中にしかなく、あなたがいないと回りにくい状態です。" },
+  kakure:   { name: "隠れ実力者タイプ", short: "隠れ実力者",
+    summary: "改善はちゃんとできているのに、数字や言葉になっていないので、評価まで届いていない状態です。" },
+  kankyo:   { name: "環境ミスマッチタイプ", short: "環境ミスマッチ",
+    summary: "改善の力はあるのに、今の職場ではそれが評価されにくい状態です。あなたの力不足とは限りません。" }
+};
+
+function diagnose(ans) {
+  const score = {};
+  AXES.forEach(a => score[a.id] = 0);
+  for (let i = 0; i < 10; i++) score[QUESTIONS[i].axis] += ans[i];
+  const min = Math.min(...AXES.map(a => score[a.id]));
+  const lowest = AXES.find(a => score[a.id] === min);
+  const role = ans[10], wish = ans[11];
+  let tag = "育成";
+  if (wish === "転職も考えている") tag = "転職";
+  else if (wish === "組織やチームを変えたい" && (role === "管理職" || role === "経営者・役員")) tag = "法人";
+  const type = TYPES[lowest.type];
+  return { score, min, typeKey: lowest.type, type, tag, keyword: "診断結果：" + type.short + "／" + tag };
+}
+
+const $ = id => document.getElementById(id);
+let answers = [];
+let idx = 0;
+
+function show(id) {
+  ["intro", "quiz", "result"].forEach(s => $(s).hidden = (s !== id));
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[idx];
+  $("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  $("step").textContent = (idx + 1) + " / " + QUESTIONS.length;
+  $("qtext").textContent = q.text;
+  $("back").hidden = idx === 0;
+  const box = $("answer");
+  box.innerHTML = "";
+  if (q.options) {
+    const wrap = document.createElement("div");
+    wrap.className = "choices";
+    q.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt;
+      b.setAttribute("aria-pressed", answers[idx] === opt ? "true" : "false");
+      b.onclick = () => choose(opt);
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  } else {
+    const wrap = document.createElement("div");
+    wrap.className = "scale";
+    for (let v = 1; v <= 5; v++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = v;
+      b.setAttribute("aria-label", v + (v === 1 ? "（" + q.lo + "）" : v === 5 ? "（" + q.hi + "）" : ""));
+      b.setAttribute("aria-pressed", answers[idx] === v ? "true" : "false");
+      b.onclick = () => choose(v);
+      wrap.appendChild(b);
+    }
+    box.appendChild(wrap);
+    const ends = document.createElement("div");
+    ends.className = "ends";
+    ends.innerHTML = "<span></span><span></span>";
+    ends.children[0].textContent = "1：" + q.lo;
+    ends.children[1].textContent = "5：" + q.hi;
+    box.appendChild(ends);
+  }
+}
+
+function choose(v) {
+  answers[idx] = v;
+  if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); }
+  else renderResult();
+}
+
+function lineUrls(keyword) {
+  const id = encodeURIComponent(CONFIG.lineId);
+  return {
+    add: "https://line.me/R/ti/p/" + id,
+    send: "https://line.me/R/oaMessage/" + id + "/?" + encodeURIComponent(keyword)
+  };
+}
+
+function renderResult() {
+  const r = diagnose(answers);
+  $("bar").style.width = "100%";
+  $("typeName").textContent = r.type.name;
+  $("typeSummary").textContent = r.type.summary;
+  const bars = $("bars");
+  bars.innerHTML = "";
+  AXES.forEach(a => {
+    const v = r.score[a.id];
+    const row = document.createElement("div");
+    row.className = "bar-row" + (v === r.min ? " low" : "");
+    row.innerHTML = '<span class="bar-name"></span><div class="bar"><div></div></div><span class="bar-val"></span>';
+    row.querySelector(".bar-name").textContent = a.name;
+    row.querySelector(".bar > div").style.width = (v / 10 * 100) + "%";
+    row.querySelector(".bar-val").textContent = v + "/10";
+    bars.appendChild(row);
+  });
+  const urls = lineUrls(r.keyword);
+  $("addFriend").href = urls.add;
+  $("sendCode").href = urls.send;
+  $("codeText").textContent = r.keyword;
+  show("result");
+}
+
+$("start").onclick = () => { answers = []; idx = 0; renderQuestion(); show("quiz"); };
+$("back").onclick = () => { if (idx > 0) { idx--; renderQuestion(); } };
+$("retry").onclick = () => { answers = []; idx = 0; show("intro"); };
+$("copy").onclick = async () => {
+  const text = $("codeText").textContent;
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "コピーしました"; }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents($("codeText"));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    $("copy").textContent = "選択しました";
+  }
+  setTimeout(() => $("copy").textContent = "コピー", 2000);
+};
+$("footer").textContent = CONFIG.footer;
+
+// テスト用に公開
+window.__diagnose = diagnose;
+</script>
+</body>
+</html>
