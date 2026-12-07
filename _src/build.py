@@ -42,6 +42,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="/assets/site.css">
+<script data-goatcounter="https://kaizen01sec.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="site-head"><div class="in">
@@ -75,7 +76,9 @@ def parse(path):
     m = re.match(r"<!--(\{.*?\})-->\s*", text, re.S)
     meta = json.loads(m.group(1))
     body = text[m.end():]
-    body = re.sub(r"\{\{AFF:(\w+)\}\}", lambda x: AFF[x.group(1)], body)
+    # 広告ボタンのクリックをGoatCounterでイベントとして数える（例：aff-studying_boki@choose-course）
+    body = re.sub(r'href="\{\{AFF:(\w+)\}\}"',
+                  lambda x: f'href="{AFF[x.group(1)]}" data-goatcounter-click="aff-{x.group(1)}@{path.stem}"', body)
     body = body.replace("{{LINE_BOX}}", LINE_BOX)
     meta["slug"] = path.stem
     meta["body"] = body
