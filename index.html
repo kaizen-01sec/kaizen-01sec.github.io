@@ -138,6 +138,7 @@
       <h3 id="offerTitle"></h3>
       <p id="offerText"></p>
       <a class="btn btn-main" id="offerBtn" href="#" target="_blank" rel="sponsored noopener"></a>
+      <p class="more" id="bookLine" hidden>まず本で試したい人は：<a id="bookLink" href="#" target="_blank" rel="sponsored noopener"></a></p>
       <p class="more">申し込む前に読む：<a id="offerArticle" href="/articles/"></a></p>
     </div>
     <p class="side" id="sideExit" hidden></p>
@@ -226,6 +227,14 @@ const OFFER = {
     article: { href: "/articles/reskilling-subsidy.html", text: "リスキリング補助と教育訓練給付の違い" } }
 };
 
+// 講座の前に「まず本で」試したい人向けの楽天リンク（PRボックス内に表示）
+const BOOK = {
+  hikeshi:  { aff: "rakuten_genai", text: "生成AIの仕事術の本を楽天で見る" },
+  shokunin: { aff: "rakuten_itpassport", text: "ITパスポートの参考書を楽天で見る" },
+  kakure:   { aff: "rakuten_boki", text: "簿記3級のテキストを楽天で見る" },
+  kankyo:   { aff: "rakuten_itpassport", text: "ITパスポートの参考書を楽天で見る" }
+};
+
 // 希望が「転職」「組織を変えたい」の人への案内（アフィリエイトとは別の窓口）
 const SIDE = {
   "転職": "転職も考えている方へ：求人の紹介や職務経歴書の相談を受けたい場合は、LINEで「転職相談」と送ってください。",
@@ -250,6 +259,13 @@ function renderOffer(r) {
     $("offerArticle").href = o.article.href;
     $("offerArticle").textContent = o.article.text;
     $("offerArticle").onclick = () => track("read-" + r.typeKey + "@shindan");
+    const b = BOOK[r.typeKey], burl = b && window.AFF[b.aff];
+    $("bookLine").hidden = !burl;
+    if (burl) {
+      $("bookLink").href = burl;
+      $("bookLink").textContent = b.text;
+      $("bookLink").onclick = () => track("aff-" + b.aff + "@shindan-" + r.typeKey);
+    }
   }
   const side = SIDE[r.tag];
   $("sideExit").hidden = !side;

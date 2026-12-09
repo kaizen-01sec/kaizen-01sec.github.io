@@ -11,6 +11,7 @@ import html
 import json
 import pathlib
 import re
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src" / "articles"
@@ -26,6 +27,22 @@ AFF = {
     "studying_boki": "https://studying.jp/boki/",
     "studying_shindanshi": "https://studying.jp/shindanshi/",
 }
+
+# 楽天市場（もしも経由・提携済み 2026-12-09）。特定の本ではなく検索結果へつなぐ（在庫切れでリンクが死なないように）
+RAKUTEN_A_ID = "5966455"
+
+
+def rakuten(keyword):
+    target = "https://search.rakuten.co.jp/search/mall/" + urllib.parse.quote(keyword) + "/"
+    return ("https://af.moshimo.com/af/c/click?a_id=" + RAKUTEN_A_ID +
+            "&p_id=54&pc_id=54&pl_id=616&url=" + urllib.parse.quote(target, safe=""))
+
+
+AFF.update({
+    "rakuten_itpassport": rakuten("ITパスポート 参考書"),
+    "rakuten_boki": rakuten("日商簿記3級 テキスト"),
+    "rakuten_genai": rakuten("生成AI 仕事術 本"),
+})
 
 LINE_URL = "https://line.me/R/ti/p/%40402piovn"
 
