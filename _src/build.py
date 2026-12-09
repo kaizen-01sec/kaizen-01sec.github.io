@@ -21,6 +21,7 @@ SITE_NAME = "0.1秒の改善職人｜年収アップの抜け道"
 # 提携前は公式サイトへの通常リンク。提携後にもしもの広告リンクへ差し替える。
 AFF = {
     "internetacademy": "https://www.internetacademy.jp/",
+    "internetacademy_ai": "https://www.internetacademy.jp/course/business/chair_generative_ai_utl.html",
     "studying_itpassport": "https://studying.jp/itpassport/",
     "studying_boki": "https://studying.jp/boki/",
     "studying_shindanshi": "https://studying.jp/shindanshi/",
@@ -67,8 +68,9 @@ AUTHOR = """<div class="author"><b>この記事を書いた人：0.1秒の改善
 
 LINE_BOX = """<div class="box"><p class="t">自分の「伸ばしどころ」がわからない人へ</p>
 <p>12問・約2分の<a href="/">改善タイプ診断</a>で、あなたの改善タイプと、明日からの一歩がわかります。結果に合わせた7日間のコツはLINEでお届けしています。</p>
-<a class="btn btn-line" href="/">無料で診断してみる</a></div>
-"""
+<a class="btn btn-line" href="/">無料で診断してみる</a>
+<p style="font-size:14px;margin-top:10px">転職の相談をしたい方はLINEで「転職相談」、チームや職場全体の改善を相談したい方は「改善相談」と送ってください。<a href="{line}" rel="noopener">LINEで友だち追加する</a></p></div>
+""".format(line=LINE_URL)
 
 
 def parse(path):
@@ -93,6 +95,10 @@ def date_ja(d):
 def main():
     arts = sorted((parse(p) for p in SRC.glob("*.html")), key=lambda a: a["order"])
     OUT.mkdir(exist_ok=True)
+    # 診断の結果画面（/index.html）も同じ広告URLを使うので、assets/aff.js に書き出す
+    (ROOT / "assets" / "aff.js").write_text(
+        "// build.py が自動で作るファイル。直接書き換えず、build.py の AFF を変えて再実行する\n"
+        "window.AFF = " + json.dumps(AFF, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
     titles = {a["slug"]: a["title"] for a in arts}
     for a in arts:
         url = f"{SITE}/articles/{a['slug']}.html"
