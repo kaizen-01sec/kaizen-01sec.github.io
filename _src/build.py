@@ -78,6 +78,7 @@ def parse(path):
     m = re.match(r"<!--(\{.*?\})-->\s*", text, re.S)
     meta = json.loads(m.group(1))
     body = text[m.end():]
+    meta["has_aff"] = "{{AFF:" in body
     # 広告ボタンのクリックをGoatCounterでイベントとして数える（例：aff-studying_boki@choose-course）
     body = re.sub(r'href="\{\{AFF:(\w+)\}\}"',
                   lambda x: f'href="{AFF[x.group(1)]}" data-goatcounter-click="aff-{x.group(1)}@{path.stem}"', body)
@@ -108,7 +109,8 @@ def main():
         page = HEAD.format(title=html.escape(a["title"]), desc=html.escape(a["description"]),
                            url=url, site=SITE_NAME, ogtype="article")
         page += "<article>\n"
-        if a.get("pr", True):
+        # 広告ボタン（{{AFF:…}}）がある記事は、メタの pr に関係なく必ずPR表記を出す（ステマ規制対応）
+        if a.get("pr", True) or a["has_aff"]:
             page += '<p class="pr">PR　この記事はプロモーション（アフィリエイト広告）を含みます</p>\n'
         page += f"<h1>{html.escape(a['title'])}</h1>\n"
         page += f'<p class="meta">{date_ja(a["date"])} 公開・{date_ja(a["checked"])} 情報確認</p>\n'
