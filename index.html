@@ -360,6 +360,7 @@ function renderResult() {
   $("readLink").href = rd.href;
   $("readLink").textContent = rd.text;
   renderOffer(r);
+  track("shindan-done-" + r.typeKey + "-" + r.tag);
   show("result");
 }
 
