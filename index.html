@@ -84,8 +84,15 @@
   footer a, .read a { color: var(--accent); }
   .read { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
   .read p { margin: 0 0 6px; }
+  .offer { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 20px 0; }
+  .offer .pr { display: inline-block; font-size: 11px; font-weight: 700; color: var(--sub); border: 1px solid var(--sub); border-radius: 4px; padding: 0 6px; margin: 0 0 8px; }
+  .offer h3 { font-size: 16px; margin: 0 0 6px; }
+  .offer p { margin: 0 0 10px; font-size: 15px; }
+  .offer .more { font-size: 14px; margin: 10px 0 0; }
+  .side { font-size: 14px; color: var(--sub); margin: 16px 0 0; }
   [hidden] { display: none !important; }
 </style>
+<script src="/assets/aff.js"></script>
 <script data-goatcounter="https://kaizen01sec.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -127,6 +134,15 @@
         <div class="code"><span id="codeText"></span><button id="copy">コピー</button></div>
       </div>
     </div>
+    <div class="offer" id="offer" hidden>
+      <span class="pr">PR</span>
+      <h3 id="offerTitle"></h3>
+      <p id="offerText"></p>
+      <a class="btn btn-main" id="offerBtn" href="#" target="_blank" rel="sponsored noopener"></a>
+      <p class="more" id="bookLine" hidden>まず本で試したい人は：<a id="bookLink" href="#" target="_blank" rel="sponsored noopener"></a></p>
+      <p class="more">申し込む前に読む：<a id="offerArticle" href="/articles/"></a></p>
+    </div>
+    <p class="side" id="sideExit" hidden></p>
     <div class="read">
       <p class="muted" style="margin:0 0 4px">あなたのタイプにおすすめの記事</p>
       <p><a id="readLink" href="/articles/"></a></p>
@@ -187,6 +203,75 @@ const READ = {
   kakure:   { href: "/articles/studying-shikaku.html", text: "ITパスポート・簿記・中小企業診断士の選び方" },
   kankyo:   { href: "/articles/reskilling-subsidy.html", text: "リスキリング補助と教育訓練給付の違い" }
 };
+
+// 結果画面に出す「タイプ別のおすすめ講座」（PR）。リンク先は assets/aff.js（build.py の AFF）
+const OFFER = {
+  hikeshi:  { aff: "internetacademy_ai",
+    title: "作業を減らす近道：生成AIの使い方を無料で相談",
+    text: "火消し屋タイプは、まず「減らす」が効きます。議事録やメールなど、くり返しの作業を生成AIで減らせるか、インターネット・アカデミーの無料カウンセリングで自分の業務に当てはめて聞いてみてください。",
+    btn: "生成AI講座の無料カウンセリングを見る",
+    article: { href: "/articles/internet-academy-counseling.html", text: "無料カウンセリングで聞くべき7つの質問" } },
+  shokunin: { aff: "studying_itpassport",
+    title: "手順を「人に渡せる形」にする力を、資格で証明",
+    text: "職人タイプの強みは、仕組みにすると何倍にも生きます。ITパスポートは業務とITの基本をまとめて学べる国家試験で、スマホで学べるスタディングなら、すき間時間で進められます。",
+    btn: "スタディングのITパスポート講座を見る",
+    article: { href: "/articles/studying-shikaku.html", text: "ITパスポート・簿記・中小企業診断士の選び方" } },
+  kakure:   { aff: "studying_boki",
+    title: "改善を「お金の数字」で語れるようになる",
+    text: "隠れ実力者タイプに足りないのは数字と言葉だけです。簿記の知識があると、浮いた時間をコストに換算して説明できるようになります。スタディングならスマホで学べます。",
+    btn: "スタディングの簿記講座を見る",
+    article: { href: "/articles/studying-shikaku.html", text: "ITパスポート・簿記・中小企業診断士の選び方" } },
+  kankyo:   { aff: "internetacademy",
+    title: "評価される職場を選べるスキルを、給付金を使って身につける",
+    text: "環境ミスマッチタイプは、選べる職場を増やすのが近道です。インターネット・アカデミーには教育訓練給付の対象講座があります。無料カウンセリングで、対象かどうかと総額を確認してから決めてください。",
+    btn: "インターネット・アカデミーの無料カウンセリングを見る",
+    article: { href: "/articles/reskilling-subsidy.html", text: "リスキリング補助と教育訓練給付の違い" } }
+};
+
+// 講座の前に「まず本で」試したい人向けの楽天リンク（PRボックス内に表示）
+const BOOK = {
+  hikeshi:  { aff: "rakuten_genai", text: "生成AIの仕事術の本を楽天で見る" },
+  shokunin: { aff: "rakuten_itpassport", text: "ITパスポートの参考書を楽天で見る" },
+  kakure:   { aff: "rakuten_boki", text: "簿記3級のテキストを楽天で見る" },
+  kankyo:   { aff: "rakuten_itpassport", text: "ITパスポートの参考書を楽天で見る" }
+};
+
+// 希望が「転職」「組織を変えたい」の人への案内（アフィリエイトとは別の窓口）
+const SIDE = {
+  "転職": "転職も考えている方へ：求人の紹介や職務経歴書の相談を受けたい場合は、LINEで「転職相談」と送ってください。",
+  "法人": "チームや組織の改善を進めたい方へ：職場全体の改善を相談したい場合は、LINEで「改善相談」と送ってください。"
+};
+
+function track(name) {
+  if (window.goatcounter && window.goatcounter.count)
+    window.goatcounter.count({ path: name, title: name, event: true });
+}
+
+function renderOffer(r) {
+  const o = OFFER[r.typeKey];
+  const url = o && window.AFF && window.AFF[o.aff];
+  $("offer").hidden = !url;
+  if (url) {
+    $("offerTitle").textContent = o.title;
+    $("offerText").textContent = o.text;
+    $("offerBtn").textContent = o.btn;
+    $("offerBtn").href = url;
+    $("offerBtn").onclick = () => track("aff-" + o.aff + "@shindan-" + r.typeKey);
+    $("offerArticle").href = o.article.href;
+    $("offerArticle").textContent = o.article.text;
+    $("offerArticle").onclick = () => track("read-" + r.typeKey + "@shindan");
+    const b = BOOK[r.typeKey], burl = b && window.AFF[b.aff];
+    $("bookLine").hidden = !burl;
+    if (burl) {
+      $("bookLink").href = burl;
+      $("bookLink").textContent = b.text;
+      $("bookLink").onclick = () => track("aff-" + b.aff + "@shindan-" + r.typeKey);
+    }
+  }
+  const side = SIDE[r.tag];
+  $("sideExit").hidden = !side;
+  if (side) $("sideExit").textContent = side;
+}
 
 function diagnose(ans) {
   const score = {};
@@ -291,6 +376,8 @@ function renderResult() {
   const rd = READ[r.typeKey];
   $("readLink").href = rd.href;
   $("readLink").textContent = rd.text;
+  renderOffer(r);
+  track("shindan-done-" + r.typeKey + "-" + r.tag);
   show("result");
 }
 

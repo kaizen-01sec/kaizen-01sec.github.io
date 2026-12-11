@@ -11,6 +11,7 @@ import html
 import json
 import pathlib
 import re
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src" / "articles"
@@ -26,6 +27,22 @@ AFF = {
     "studying_boki": "https://studying.jp/boki/",
     "studying_shindanshi": "https://studying.jp/shindanshi/",
 }
+
+# 楽天市場（もしも経由・提携済み 2026-12-09）。特定の本ではなく検索結果へつなぐ（在庫切れでリンクが死なないように）
+RAKUTEN_A_ID = "5966455"
+
+
+def rakuten(keyword):
+    target = "https://search.rakuten.co.jp/search/mall/" + urllib.parse.quote(keyword) + "/"
+    return ("https://af.moshimo.com/af/c/click?a_id=" + RAKUTEN_A_ID +
+            "&p_id=54&pc_id=54&pl_id=616&url=" + urllib.parse.quote(target, safe=""))
+
+
+AFF.update({
+    "rakuten_itpassport": rakuten("ITパスポート 参考書"),
+    "rakuten_boki": rakuten("日商簿記3級 テキスト"),
+    "rakuten_genai": rakuten("生成AI 仕事術 本"),
+})
 
 LINE_URL = "https://line.me/R/ti/p/%40402piovn"
 
@@ -68,8 +85,9 @@ AUTHOR = """<div class="author"><b>この記事を書いた人：0.1秒の改善
 
 LINE_BOX = """<div class="box"><p class="t">自分の「伸ばしどころ」がわからない人へ</p>
 <p>12問・約2分の<a href="/">改善タイプ診断</a>で、あなたの改善タイプと、明日からの一歩がわかります。結果に合わせた7日間のコツはLINEでお届けしています。</p>
-<a class="btn btn-line" href="/">無料で診断してみる</a></div>
-"""
+<a class="btn btn-line" href="/">無料で診断してみる</a>
+<p style="font-size:14px;margin-top:10px">転職の相談をしたい方はLINEで「転職相談」、チームや職場全体の改善を相談したい方は「改善相談」と送ってください。<a href="{line}" rel="noopener">LINEで友だち追加する</a></p></div>
+""".format(line=LINE_URL)
 
 
 def parse(path):
@@ -77,6 +95,7 @@ def parse(path):
     m = re.match(r"<!--(\{.*?\})-->\s*", text, re.S)
     meta = json.loads(m.group(1))
     body = text[m.end():]
+    meta["has_aff"] = "{{AFF:" in body
     # 広告ボタンのクリックをGoatCounterでイベントとして数える（例：aff-studying_boki@choose-course）
     body = re.sub(r'href="\{\{AFF:(\w+)\}\}"',
                   lambda x: f'href="{AFF[x.group(1)]}" data-goatcounter-click="aff-{x.group(1)}@{path.stem}"', body)
@@ -94,6 +113,10 @@ def date_ja(d):
 def main():
     arts = sorted((parse(p) for p in SRC.glob("*.html")), key=lambda a: a["order"])
     OUT.mkdir(exist_ok=True)
+    # 診断の結果画面（/index.html）も同じ広告URLを使うので、assets/aff.js に書き出す
+    (ROOT / "assets" / "aff.js").write_text(
+        "// build.py が自動で作るファイル。直接書き換えず、build.py の AFF を変えて再実行する\n"
+        "window.AFF = " + json.dumps(AFF, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
     titles = {a["slug"]: a["title"] for a in arts}
     for a in arts:
         url = f"{SITE}/articles/{a['slug']}.html"
@@ -103,7 +126,8 @@ def main():
         page = HEAD.format(title=html.escape(a["title"]), desc=html.escape(a["description"]),
                            url=url, site=SITE_NAME, ogtype="article")
         page += "<article>\n"
-        if a.get("pr", True):
+        # 広告ボタン（{{AFF:…}}）がある記事は、メタの pr に関係なく必ずPR表記を出す（ステマ規制対応）
+        if a.get("pr", True) or a["has_aff"]:
             page += '<p class="pr">PR　この記事はプロモーション（アフィリエイト広告）を含みます</p>\n'
         page += f"<h1>{html.escape(a['title'])}</h1>\n"
         page += f'<p class="meta">{date_ja(a["date"])} 公開・{date_ja(a["checked"])} 情報確認</p>\n'
