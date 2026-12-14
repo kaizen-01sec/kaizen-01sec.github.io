@@ -25,7 +25,18 @@ AFF = {
     "studying_itpassport": "https://studying.jp/itpassport/",
     "studying_boki": "https://studying.jp/boki/",
     "studying_shindanshi": "https://studying.jp/shindanshi/",
+    # もしも提携済み（2026-12-14承認）：DMM 生成AI CAMP 学び放題（メインLP）
+    "dmm_aicamp": "https://af.moshimo.com/af/c/click?a_id=5970489&p_id=7302&pc_id=20980&pl_id=92005",
 }
+
+# もしもの広告リンクには、表示回数を数える1×1画像を付ける（もしもの広告コードと同じ形）
+def moshimo_pixel(url):
+    m = re.search(r"click\?(a_id=.*)$", url)
+    if "af.moshimo.com" not in url or not m:
+        return ""
+    q = m.group(1).replace("&", "&amp;")
+    return (f'<img src="https://i.moshimo.com/af/i/impression?{q}" width="1" height="1" '
+            'style="border:none;" loading="lazy" alt="">')
 
 LINE_URL = "https://line.me/R/ti/p/%40402piovn"
 
@@ -78,8 +89,16 @@ def parse(path):
     meta = json.loads(m.group(1))
     body = text[m.end():]
     # 広告ボタンのクリックをGoatCounterでイベントとして数える（例：aff-studying_boki@choose-course）
-    body = re.sub(r'href="\{\{AFF:(\w+)\}\}"',
-                  lambda x: f'href="{AFF[x.group(1)]}" data-goatcounter-click="aff-{x.group(1)}@{path.stem}"', body)
+    def aff_link(x):
+        key = x.group(1)
+        url = AFF[key]
+        attrs = f'href="{url.replace("&", "&amp;")}" data-goatcounter-click="aff-{key}@{path.stem}"'
+        if "af.moshimo.com" in url:
+            attrs += ' referrerpolicy="no-referrer-when-downgrade"'
+        return attrs
+    body = re.sub(r'href="\{\{AFF:(\w+)\}\}"', aff_link, body)
+    # {{AFFPIX:キー}} はもしもの表示計測用の画像に置き換わる
+    body = re.sub(r"\{\{AFFPIX:(\w+)\}\}", lambda x: moshimo_pixel(AFF[x.group(1)]), body)
     body = body.replace("{{LINE_BOX}}", LINE_BOX)
     meta["slug"] = path.stem
     meta["body"] = body
