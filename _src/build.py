@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src" / "articles"
 OUT = ROOT / "articles"
 SITE = "https://kaizen-01sec.github.io"
-SITE_NAME = "0.1秒の改善職人｜年収アップの抜け道"
+SITE_NAME = "年収アップの抜け道｜レイ"
 
 # 提携前は公式サイトへの通常リンク。提携後にもしもの広告リンクへ差し替える。
 AFF = {
@@ -58,7 +58,7 @@ HEAD = """<!DOCTYPE html>
 </head>
 <body>
 <header class="site-head"><div class="in">
-  <a class="logo" href="/articles/">0.1秒の改善職人</a>
+  <a class="logo" href="/articles/">年収アップの抜け道</a>
   <nav><a href="/">改善タイプ診断</a><a href="/articles/">記事一覧</a><a href="/about.html">運営者情報</a></nav>
 </div></header>
 <main>
@@ -67,13 +67,13 @@ HEAD = """<!DOCTYPE html>
 FOOT = """</main>
 <footer class="site-foot">
   <nav><a href="/">改善タイプ診断</a><a href="/articles/">記事一覧</a><a href="/about.html">運営者情報・広告ポリシー</a><a href="https://x.com/kaizen_01sec" rel="noopener">X @kaizen_01sec</a></nav>
-  <div>© 2026 0.1秒の改善職人</div>
+  <div>© 2026 レイ</div>
 </footer>
 </body>
 </html>
 """
 
-AUTHOR = """<div class="author"><b>この記事を書いた人：0.1秒の改善職人</b><br>
+AUTHOR = """<div class="author"><b>この記事を書いた人：レイ</b><br>
 仕事のムダを減らして「評価に変わる数字」を作る方法を発信しています。講座の情報は公式サイトの公開情報をもとにまとめ、記事末尾に確認日と出典を載せています。料金や制度は変わることがあるので、申し込む前に必ず公式サイトで最新の情報を確認してください。</div>
 """
 
