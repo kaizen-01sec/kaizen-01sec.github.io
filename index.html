@@ -71,8 +71,8 @@
   .bar-val { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
   .box { background: var(--accent-weak); border-radius: 10px; padding: 16px; margin: 20px 0; }
   .box h3 { font-size: 16px; margin: 0 0 8px; }
-  .steps { display: grid; gap: 12px; margin-top: 12px; }
-  .steps .num { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+  .gifts { margin: 0; padding-left: 1.2em; font-size: 15px; }
+  .after { margin: 10px 0 6px; }
   .code {
     display: flex; gap: 8px; align-items: center; background: #fff; border: 1px dashed var(--sub);
     border-radius: 8px; padding: 10px 12px; font-size: 15px; word-break: break-all;
@@ -81,7 +81,7 @@
   .code button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; font-family: inherit; }
   footer { max-width: 560px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--sub); }
   footer nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 6px; font-size: 13px; }
-  footer a, .read a { color: var(--accent); }
+  footer a, .read a, .after a { color: var(--accent); }
   .read { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
   .read p { margin: 0 0 6px; }
   [hidden] { display: none !important; }
@@ -112,21 +112,17 @@
     <p id="typeSummary"></p>
     <div class="bars" id="bars" aria-label="5つの力の点数（各10点満点）"></div>
     <div class="box">
-      <h3>「今日の一歩」と伸ばし方は、LINEでお届けします</h3>
-      <p class="muted" style="margin:0">あなたのタイプに合わせた具体的なやり方と、明日から7日間の改善のコツを、1日1通お送りします。</p>
+      <h3>続きは、LINEで無料で受け取れます</h3>
+      <ul class="gifts">
+        <li>あなたのタイプの「今日の一歩」と伸ばし方</li>
+        <li>職務経歴書の無料添削（改善の実績が数字で伝わる書き方に直します）</li>
+        <li>7日間の改善のコツ（1日1通）</li>
+      </ul>
     </div>
-    <div class="steps">
-      <div>
-        <div class="num">1. まだの方は、先に友だち追加</div>
-        <a class="btn btn-line" id="addFriend" href="#" target="_blank" rel="noopener">LINEで友だち追加する</a>
-      </div>
-      <div>
-        <div class="num">2. 合言葉を送って結果を受け取る</div>
-        <a class="btn btn-line" id="sendCode" href="#" target="_blank" rel="noopener">LINEで結果を受け取る</a>
-        <p class="muted" style="margin:8px 0 6px">LINEが開いたら、入力済みの合言葉をそのまま送信してください。うまく開かないときは、下の合言葉をコピーしてトークに貼り付けてください。</p>
-        <div class="code"><span id="codeText"></span><button id="copy">コピー</button></div>
-      </div>
-    </div>
+    <a class="btn btn-line" id="addFriend" href="#" target="_blank" rel="noopener">LINEで無料で受け取る</a>
+    <p class="muted after">友だち追加のあと、トークで下の合言葉を送ると結果が届きます。</p>
+    <div class="code"><span id="codeText"></span><button id="copy">コピー</button></div>
+    <p class="muted after"><a id="sendCode" href="#" target="_blank" rel="noopener">追加が済んだ方は、合言葉を入力した状態でトークを開けます</a></p>
     <div class="read">
       <p class="muted" style="margin:0 0 4px">あなたのタイプにおすすめの記事</p>
       <p><a id="readLink" href="/articles/"></a></p>
@@ -256,7 +252,7 @@ function renderQuestion() {
 function choose(v) {
   answers[idx] = v;
   if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); }
-  else renderResult();
+  else { renderResult(); track("shindan-complete", "診断を最後まで回答"); }
 }
 
 function lineUrls(keyword) {
@@ -293,6 +289,15 @@ function renderResult() {
   $("readLink").textContent = rd.text;
   show("result");
 }
+
+// クリック数の計測（GoatCounterのイベント）。回答や診断タイプは送らない
+function track(name, title) {
+  if (window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path: name, title: title, event: true });
+  }
+}
+$("addFriend").addEventListener("click", () => track("line-add", "LINE友だち追加ボタン"));
+$("sendCode").addEventListener("click", () => track("line-send", "合言葉つきでトークを開く"));
 
 $("start").onclick = () => { answers = []; idx = 0; renderQuestion(); show("quiz"); };
 $("back").onclick = () => { if (idx > 0) { idx--; renderQuestion(); } };
